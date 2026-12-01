@@ -108,12 +108,34 @@ const router = createBrowserRouter([
   }
 ]);
 
+const defaultSettingsAdditions = {
+  metrafoamer: {
+    addSettings: 'deadMileageEnabled:true',
+    addFavoriteAgency: 'metra',
+  }
+} 
+
 const root = ReactDOM.createRoot(document.getElementById("root"));
 
 const existingURL = new URL(document.location);
 const queryParameters = Object.fromEntries(existingURL.searchParams);
 
 let needToRefreshNow = false;
+
+if (queryParameters.ps) {
+  const preset = defaultSettingsAdditions[queryParameters.ps];
+
+  if (preset) {
+    Object.keys(preset).forEach((paramKey) => {
+      queryParameters[paramKey] = [preset[paramKey], queryParameters[paramKey]].filter((v) => v).join(';');
+    });
+  } else {
+    console.log('Unknown settings preset', queryParameters.ps);
+  }
+
+  delete queryParameters['ps'];
+  needToRefreshNow = true;
+}
 
 if (queryParameters.addSettings) {
   const currentSettings = JSON.parse(localStorage.getItem('transitstatus_v1_settings') ?? '{}');

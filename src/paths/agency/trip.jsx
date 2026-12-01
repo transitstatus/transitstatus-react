@@ -57,7 +57,8 @@ const Trip = () => {
     };
 
     fetchData();
-    setInterval(fetchData, 5000);
+    const interval = setInterval(fetchData, 5000);
+    return () => clearInterval(interval);
   }, [agency, tripID]);
 
   if (trip === "Not found") {

@@ -31,6 +31,18 @@ const Changelog = () => {
           </tr>
         </thead>
         <tbody>
+          <tr id="1-21-17">
+            <td>
+              <a href="#1-21-17">v1.21.17</a>
+            </td>
+            <td>
+              <ul>
+                <li>Added a filter editor to the finder page, with presets and custom filters saved in the URL.</li>
+                <li>Fixed data refresh timers not being cleared when leaving or switching pages.</li>
+                <li>Added settings presets that can be loaded from a link.</li>
+              </ul>
+            </td>
+          </tr>
           <tr id="1-21-16">
             <td>
               <a href="#1-21-16">v1.21.16</a>

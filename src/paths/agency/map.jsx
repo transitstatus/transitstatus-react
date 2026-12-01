@@ -102,6 +102,9 @@ const Map = () => {
   };
 
   useEffect(() => {
+    let cancelled = false;
+    const intervals = [];
+
     (async () => {
       try {
         const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -153,6 +156,9 @@ const Map = () => {
           const stationsData = await window.dataManager.getData(agency, "stations");
           const trainsData = await window.dataManager.getData(agency, "trains");
           const linesData = await window.dataManager.getData(agency, "lines");
+
+          // the page may have been left while data was loading
+          if (cancelled) return;
 
           window.dataManager.getData(agency, "lastUpdated").then((ts) => {
             setLastUpdated(new Date(ts));
@@ -218,7 +224,7 @@ const Map = () => {
               })
           });
 
-          setInterval(() => {
+          intervals.push(setInterval(() => {
             window.dataManager.getData(agency, "stations").then((data) => {
               map.current.getSource("stations").setData({
                 type: "FeatureCollection",
@@ -252,10 +258,8 @@ const Map = () => {
               });
 
               console.log("Updated stations data");
-
-              //stationsSource.
             });
-          }, 5000);
+          }, 5000));
 
           let finalFeaturesInitial = [];
 
@@ -309,7 +313,7 @@ const Map = () => {
             );
           }
 
-          setInterval(() => {
+          intervals.push(setInterval(() => {
             window.dataManager.getData(agency, "trains").then((data) => {
               let finalFeatures = [];
 
@@ -347,7 +351,7 @@ const Map = () => {
 
               console.log("Updated trains data");
             });
-          }, 5000);
+          }, 5000));
 
           generateImages(trainsData);
 
@@ -437,6 +441,15 @@ const Map = () => {
         });
       }
     })();
+
+    return () => {
+      cancelled = true;
+      intervals.forEach((interval) => clearInterval(interval));
+      if (map.current) {
+        map.current.remove();
+        map.current = null;
+      }
+    };
   }, []);
 
   return (

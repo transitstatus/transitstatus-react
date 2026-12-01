@@ -59,7 +59,8 @@ const StationDisplay = () => {
     };
 
     fetchData();
-    setInterval(fetchData, 5000);
+    const interval = setInterval(fetchData, 5000);
+    return () => clearInterval(interval);
   }, [agency, stopID]);
 
   if (station === "Not found") {
