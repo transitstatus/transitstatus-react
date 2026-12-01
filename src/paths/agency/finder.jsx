@@ -543,6 +543,7 @@ const Finder = () => {
                         {train.extra?.holidayChristmas ? " 🎄" : train.extra?.holidayGay ? " 🏳️‍🌈" : ""}
                         {train.realTime ? null : <span className="noto-emoji-outline smaller-emoji"> 🕓 </span>}
                       </p>
+                      {train.extra?.info ? <p>{train.extra?.info}</p>: null}
                       {train.nextStop ? <SingleETAFinder train={train} stop={train.nextStop} /> : null}
                       <SingleETAFinder train={train} stop={train.finalStop} gapTop={train.nextStop} />
                     </span>

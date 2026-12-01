@@ -3,7 +3,6 @@
 import Snowfall from "react-snowfall";
 import { useState, useEffect, useMemo } from "react";
 
-
 const PieroSnowfall = ({ color = '#ffffff', style = {}, snowflakeCount = 150, images = null }) => {
   const settings = useMemo(() => {
     let settings =
@@ -18,8 +17,8 @@ const PieroSnowfall = ({ color = '#ffffff', style = {}, snowflakeCount = 150, im
   if (settings.snowMultiplier == 0) return null; // dont need to render anything
 
   const [windowSize, setWindowSize] = useState([
-    document.body.clientWidth,
-    document.body.clientHeight,
+    window.innerWidth,
+    window.innerHeight,
   ]);
 
   // this magic number ensures we dont get a value above 12,500 for calculatedSnowflakeCount while settings.snowMultiplier is 1
@@ -32,7 +31,7 @@ const PieroSnowfall = ({ color = '#ffffff', style = {}, snowflakeCount = 150, im
     console.log('Starting width:', windowSize[0], windowSize[1], `${windowSize[0] * windowSize[1]}px`);
 
     const resizeObserver = new ResizeObserver(entries => {
-      setWindowSize([document.documentElement.scrollWidth, document.documentElement.scrollHeight])
+      setWindowSize([window.innerWidth,  window.innerHeight])
     })
 
     resizeObserver.observe(document.documentElement);
@@ -43,7 +42,7 @@ const PieroSnowfall = ({ color = '#ffffff', style = {}, snowflakeCount = 150, im
     color={color}
     style={{
       ...style,
-      position: 'absolute',
+      position: 'fixed',
       top: 0,
       left: 0,
       width: windowSize[0] + 'px',
