@@ -51,7 +51,8 @@ export const agencies = {
     showTripIDOnScheduled: true,
     dontFilterMapLines: true,
     useDirectionsInsteadOfDestinations: true,
-    onlyUseSingleRouteCode: "1"
+    onlyUseSingleRouteCode: "1",
+    customFontSizes: { name: 24 }
   },
   bay: {
     agencyID: "bay",
@@ -564,7 +565,8 @@ export const agencies = {
     tripIDPrefixOnDisplay: "CP",
     tripIDPrefixMinimal: "CP",
     dontFilterMapLines: true,
-    useDirectionsInsteadOfDestinations: true
+    useDirectionsInsteadOfDestinations: true,
+    customFontSizes: { name: 28 }
   },
   rutgers: {
     agencyID: "rutgers",
@@ -995,7 +997,7 @@ export const agencies = {
     typeCode: "train",
     typeCodePlural: "trains",
     addLine: false,
-    disabled: true,
+    disabled: false,
     useCodeForShortName: false,
     addShortName: false,
     showArrow: false,
