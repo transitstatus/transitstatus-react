@@ -310,6 +310,7 @@ const APIDocs = () => {
     heading: number, //if these are a multiple of 90 off, pls email me so i can fix. its fucky
     realTime: boolean, //true if the vehicle is tracking, false if this is a scheduled trip 
     deadMileage: boolean, //true if the vehicle isn't associated with any actual line and is just equipment
+    cancelled?: boolean, //true if this trip is cancelled
     line: string, //plaintext line name
     lineCode: string, //line code, usually lines up with GTFS
     lineColor: string, //hex line color, minus the "#"
@@ -480,6 +481,7 @@ const APIDocs = () => {
     actualETA: number, //estimated time of arrival in unix timestamp (ms)
     noETA: boolean, //whether there is no ETA for this train. really only happens when passio go dies
     realTime: boolean, //true if the vehicle is tracking, false if this is a scheduled trip 
+    cancelled?: boolean, //true if this trip is cancelled
     line: string, //plaintext line name
     lineCode: string, //line code, usually lines up with GTFS
     lineColor: string, //hex line color, minus the "#"
