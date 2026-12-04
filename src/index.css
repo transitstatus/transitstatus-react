@@ -175,7 +175,7 @@ a:visited {
 }
 
 .trainLink {
-  text-decoration: none !important;
+  text-decoration: none;
 }
 
 .trainInfo {
@@ -408,4 +408,12 @@ div.etaCombo span {
   background-color: #222;
   color: #fff;
   padding: 2px 4px;
+}
+
+.strikethrough {
+  text-decoration: line-through red solid 3px;
+}
+
+.strikethrough-thick {
+  text-decoration: line-through red solid 4px;
 }

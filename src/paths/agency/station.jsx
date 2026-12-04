@@ -231,9 +231,12 @@ const Station = () => {
                                           : train.runNumber
                                         : ""}
                                       {train.extra?.holidayChristmas ? " 🎄" : train.extra?.holidayGay ? " 🏳️‍🌈" : ""}
-                                      {train.realTime ? null : (
+                                      {!train.realTime && !train.cancelled ? (
                                         <span className="noto-emoji-outline smaller-emoji"> 🕓 </span>
-                                      )}
+                                      ) : null }
+                                      {train.cancelled ? (
+                                        <span className="noto-emoji-outline smaller-emoji"> ❌ </span>
+                                      ) : null}
                                     </p>
                                   ) : (
                                     <p className="text-vertical-align">
@@ -249,13 +252,16 @@ const Station = () => {
                                           : train.runNumber
                                         : ""}
                                       {train.extra?.holidayChristmas ? " 🎄" : train.extra?.holidayGay ? " 🏳️‍🌈" : ""}
-                                      {train.realTime ? null : (
+                                      {!train.realTime && !train.cancelled ? (
                                         <span className="noto-emoji-outline smaller-emoji"> 🕓 </span>
-                                      )}{" "}
+                                      ) : null}
+                                      {train.cancelled ? (
+                                        <span className="noto-emoji-outline smaller-emoji"> ❌ </span>
+                                      ) : null}{" "}
                                       to
                                     </p>
                                   )}
-                                  <h3>{train.destination ?? destinationKey ?? train.routeLongName}</h3>
+                                  <h3 className={train.cancelled ? 'strikethrough-thick' : ''}>{train.destination ?? destinationKey ?? train.routeLongName}</h3>
                                   {train.extra && train.extra.info ? <p>{train.extra.info}</p> : null}
                                   {train.extra?.consist && train.extra?.consist.length > 0 ? (
                                     <span className="consist">
@@ -282,11 +288,11 @@ const Station = () => {
                                           : null
                                     }}
                                   >
-                                    <h3 className="trainLink" style={{ textAlign: "right" }}>
+                                    <h3 className={`trainLink${train.cancelled ? ' strikethrough-thick' : ''}`} style={{ textAlign: "right" }}>
                                       {hoursMinutesUntilArrival(train.actualETA)}
                                     </h3>
                                     <p
-                                      className="trainLink"
+                                      className={`trainLink${train.cancelled ? ' strikethrough' : ''}`}
                                       style={{ fontSize: "0.8em", whiteSpace: "nowrap", textAlign: "right" }}
                                     >
                                       {timeFormat(train.actualETA)}

@@ -136,7 +136,8 @@ export const agencies = {
     updateFrequency: 15000,
     useDirectionsInsteadOfDestinations: true,
     sortDestinationsByID: false,
-    sortDestinationsByIDReverse: true
+    sortDestinationsByIDReverse: true,
+    showTripIDOnScheduled: false,
   },
   snowpiercer: {
     agencyID: "snowpiercer",
@@ -1014,7 +1015,7 @@ export const config = {
   siteTitle: "Transitstat.us",
   siteTitleOther: "Transitstatus",
   tagLine: "Open source, free, and easy transit tracker.",
-  version: "v1.21.19",
+  version: "v1.21.20",
   additionalWarnings: [],
   globalAlerts: [
     {
