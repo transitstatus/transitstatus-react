@@ -31,6 +31,16 @@ const Changelog = () => {
           </tr>
         </thead>
         <tbody>
+          <tr id="1-21-21">
+            <td>
+              <a href="#1-21-21">v1.21.21</a>
+            </td>
+            <td>
+              <ul>
+                <li>Added more cancelled train info.</li>
+              </ul>
+            </td>
+          </tr>
           <tr id="1-21-20">
             <td>
               <a href="#1-21-20">v1.21.20</a>

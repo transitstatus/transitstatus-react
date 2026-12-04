@@ -541,7 +541,9 @@ const Finder = () => {
                             : train.runNumber
                           : ""}
                         {train.extra?.holidayChristmas ? " 🎄" : train.extra?.holidayGay ? " 🏳️‍🌈" : ""}
-                        {train.realTime ? null : <span className="noto-emoji-outline smaller-emoji"> 🕓 </span>}
+                        {!train.realTime && !train.cancelled ? <span className="noto-emoji-outline smaller-emoji"> 🕓 </span> : null}
+                        {train.cancelled ? <span className="noto-emoji-outline smaller-emoji"> ❌ </span> : null}
+                        {train.cancelled ? 'Cancelled' : null}
                       </p>
                       {train.extra?.info ? <p>{train.extra?.info}</p>: null}
                       {train.nextStop ? <SingleETAFinder train={train} stop={train.nextStop} /> : null}

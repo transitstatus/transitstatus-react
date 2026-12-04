@@ -121,7 +121,7 @@ const Trip = () => {
             {agencyMeta.addLine ? " Line " : " "}
             {agencyMeta.addType ? `${agencyMeta.type} ` : ""}
             {agencyMeta.tripIDPrefix}
-            {agencyMeta.runNumberConverter ? agencyMeta.runNumberConverter({...trip, runNumber: tripID}) : tripID}
+            {agencyMeta.runNumberConverter ? agencyMeta.runNumberConverter({ ...trip, runNumber: tripID }) : tripID}
             {trip.extra?.holidayChristmas ? " 🎄" : trip.extra?.holidayGay ? " 🏳️‍🌈" : ""}
           </h2>
           {trip.realTime ? (
@@ -130,19 +130,37 @@ const Trip = () => {
               {new Date(lastFetched).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
               {trip.extra && trip.extra.cap ? ` | ${Math.ceil((trip.extra.load / trip.extra.cap) * 100)}% Full` : null}
             </p>
-          ) : (
+          ) : !trip.cancelled ? (
             <p>Scheduled, Not Yet Tracking</p>
+          ) : (
+            <p>Cancelled, Will Not Run</p>
           )}
 
           {trip.extra && trip.extra.info ? <p>{trip.extra.info}</p> : null}
           <p>
-            {agencyMeta.dontShowRouteNameAndToInHeaderAtStop ? 'Service' : `Service to ${trip.dest ?? trip.predictions[trip.predictions.length - 1].stationName}`}
+            {agencyMeta.dontShowRouteNameAndToInHeaderAtStop
+              ? "Service"
+              : `Service to ${trip.dest ?? trip.predictions[trip.predictions.length - 1].stationName}`}
             {trip.extra && trip.extra.cabCar ? ` | Car ${trip.extra.cabCar}` : null}
             {trip.extra && trip.extra.engine ? ` | Engine ${trip.extra.engine}` : null}
           </p>
         </div>
       )}
       <div className="trains">
+        {trip.cancelled ? (
+          <p
+            className="train"
+            style={{
+              backgroundColor: `#${trip.lineColor}`,
+              color: `#${trip.lineTextColor}`,
+              key: "tripCancelled",
+              padding: "8px",
+              textDecoration: "none"
+            }}
+          >
+            Trip Cancelled. Scheduled data only.
+          </p>
+        ) : null}
         {isLoading ? (
           <p style={{ marginTop: "12px", marginBottom: "2px", marginLeft: "2px" }}>{loadingMessage}</p>
         ) : (
@@ -161,7 +179,11 @@ const Trip = () => {
                     <p>
                       <strong>{stop.stationName}</strong>
                     </p>
-                    {stop.platform && stop.platform.length > 0 ? <p>{agencyMeta.trackName ?? 'Track'} {stop.platform}</p> : null}
+                    {stop.platform && stop.platform.length > 0 ? (
+                      <p>
+                        {agencyMeta.trackName ?? "Track"} {stop.platform}
+                      </p>
+                    ) : null}
                   </span>
 
                   {stop.noETA ? (
