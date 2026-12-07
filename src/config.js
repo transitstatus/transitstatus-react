@@ -1015,7 +1015,7 @@ export const config = {
   siteTitle: "Transitstat.us",
   siteTitleOther: "Transitstatus",
   tagLine: "Open source, free, and easy transit tracker.",
-  version: "v1.21.22 RC1",
+  version: "v1.21.22 RC2",
   additionalWarnings: [],
   globalAlerts: [
     {

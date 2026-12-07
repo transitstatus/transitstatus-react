@@ -1,115 +1,153 @@
 import { agencies } from "./config";
 import localForage from "localforage";
 
-localForage.config({ name: "TransitstatOffline", storeName: "TransitstatOfflineStore", version: "3" });
+localForage.config({
+  name: "TransitstatOffline",
+  storeName: "TransitstatOfflineStore",
+  version: "3"
+})
+
+const FEED_KEY_PREFIX = 'transitstatus_datamanager_v2_feed_'; // one IndexedDB entry per agency
+const ACCESSED_KEY = 'transitstatus_datamanager_v2_accessed';
+const LEGACY_DATA_KEY = 'transitstatus_datamanager_v1_data';
+const LEGACY_ENDPOINTS_KEY = 'transitstatus_datamanager_v1_endpoints';
+
+const STALE_MS = 15 * 1000; // refetch when cached data is older than this
+const RETRY_MS = 15 * 1000; // after a failed fetch, serve cache without retrying for this long
+const TIMEOUT_MS = 5 * 1000;
+const PREFETCH_WINDOW_MS = 15 * 60 * 1000; // warm agencies accessed within this window on startup
 
 export class DataManager {
   constructor() {
-    const now = new Date().valueOf();
+    this._feeds = new Map(); // agency -> { data, fetchedAt }
+    this._inflight = new Map(); // agency -> Promise<{ data, fetchedAt }>
+    this._lastFailed = {}; // agency -> timestamp of last failed fetch
 
-    this._data = localForage.getItem("transitstatus_datamanager_v1_data") ?? {};
-    this._endpoints = JSON.parse(localStorage.getItem("transitstatus_datamanager_v1_endpoints") ?? "{}");
-  }
+    try {
+      this._accessed = JSON.parse(localStorage.getItem(ACCESSED_KEY) ?? '{}');
+    } catch {
+      this._accessed = {};
+    }
+  };
 
-  //if the data hasnt been updated within 5 minute or is null, update it
+  // Startup: drop the old cache format and warm recently used agencies in the background.
   async checkDataStatusAndUpdate() {
-    const endpointKeys = Object.keys(this._endpoints);
-    const tempData = (await localForage.getItem("transitstatus_datamanager_v1_data")) ?? {};
+    try {
+      localForage.removeItem(LEGACY_DATA_KEY).catch(() => { });
+      localStorage.removeItem(LEGACY_ENDPOINTS_KEY);
 
-    const updateFeed = async (endpointKey) => {
-      if (!this._endpoints[endpointKey]) return; //nope
-
-      try {
-        const data = await fetch(`${agencies[endpointKey].endpoint}?t=${Date.now()}`, {
-          cache: "reload",
-          signal: AbortSignal.timeout(5000)
-        }).then((res) => res.json());
-        this._data[endpointKey] = data;
-        this._endpoints[endpointKey].lastUpdated = new Date().valueOf();
-        localForage.setItem("transitstatus_datamanager_v1_data", JSON.stringify(this._data));
-        console.log(`DataManager: ${endpointKey} ${new Date().toISOString()}`);
-      } catch (e) {
-        console.log(`DataManager: Error updating endpoint ${endpointKey}. Falling back. Most likely a timeout.`);
-        console.log(e);
-        this._data[endpointKey] = tempData[endpointKey];
-        // notably not updating the time of update
-      }
-    };
-
-    //prefetching recent agencies
-    for (let i = 0; i < endpointKeys.length; i++) {
-      const endpointKey = endpointKeys[i];
-      const endpoint = this._endpoints[endpointKey];
-
-      console.log(
-        "lastAccessed",
-        endpoint.lastAccessed,
-        Date.now() - 1000 * 60 * 15,
-        endpoint.lastAccessed < Date.now() - 1000 * 60 * 15
-      );
-
-      if (endpoint.lastAccessed < Date.now() - 1000 * 60 * 15) continue; // been a while, dont autofetch
-      updateFeed(endpointKey); // fetch new data in the background
-      setInterval(() => updateFeed(endpointKey), agencies[endpointKey].updateFrequency ?? 30000); // update loop
+      const cutoff = Date.now() - PREFETCH_WINDOW_MS;
+      Object.entries(this._accessed).forEach(([agency, lastAccessed]) => {
+        if (!agencies[agency] || lastAccessed < cutoff) return;
+        this._load(agency)
+          .then(() => this._refresh(agency))
+          .catch((e) => console.log(`DataManager: Prefetch of ${agency} failed`, e));
+      });
+    } catch (e) {
+      console.log('DataManager: Startup error', e);
     }
+  };
 
-    return;
-  }
+  async getData(agency, path) {
+    if (!agencies[agency]) return 'Not found';
+    this._markAccessed(agency);
 
-  async getData(endpoint, path) {
-    const now = new Date().valueOf();
+    const cached = await this._load(agency);
+    let entry = cached;
 
-    if (
-      !this._endpoints[endpoint] ||
-      !this._data[endpoint] //||
-      //this._endpoints[endpoint].lastUpdated < now - 1000 * 30
-    ) {
-      //if it doesnt exist yet or if out of date by 30 seconds
-      if (!this._endpoints[endpoint])
-        this._endpoints[endpoint] = {
-          //creating the record
-          lastAccessed: now,
-          lastUpdated: now
-        };
+    const isStale = !cached || Date.now() - cached.fetchedAt >= STALE_MS;
+    const recentlyFailed = Date.now() - (this._lastFailed[agency] ?? 0) < RETRY_MS;
 
-      console.log(`DataManager: Endpoint ${endpoint} does not exist or is out of date, adding before returning`);
-
-      //saving the record
-      localStorage.setItem("transitstatus_datamanager_v1_endpoints", JSON.stringify(this._endpoints));
-
+    if (isStale && !(cached && recentlyFailed)) {
       try {
-        const res = await fetch(`${agencies[endpoint].endpoint}?t=${Date.now()}`, { cache: "reload" });
-        const data = await res.json();
-
-        this._data[endpoint] = data;
-        this._endpoints[endpoint].lastUpdated = new Date().valueOf();
-
-        //saving data
-        localForage.setItem("transitstatus_datamanager_v1_data", JSON.stringify(this._data));
+        entry = await this._refresh(agency);
       } catch (e) {
-        console.log(`DataManager: Error with initial request for endpoint ${endpoint}:`, e);
-
-        if (!this._data[endpoint]) return "Not found";
+        console.log(`DataManager: Could not fetch ${agency}${cached ? ', falling back to cached data' : ''}:`, e);
+        if (!cached) return 'Not found';
       }
     }
 
-    this._endpoints[endpoint].lastAccessed = now;
-
-    let finalData = this._data[endpoint];
-    const endpointArr = path.split("/").filter((n) => n);
+    let finalData = entry.data;
+    const endpointArr = path.split('/').filter(n => n);
 
     for (let i = 0; i < endpointArr.length; i++) {
       if (finalData[endpointArr[i]]) {
         finalData = finalData[endpointArr[i]];
       } else {
-        console.log(`DataManager: Not Found ${endpoint} data ${path}`);
-        return "Not found";
+        console.log(`DataManager: Not Found ${agency} data ${path}`)
+        return 'Not found'
       }
     }
 
-    console.log(
-      `DataManager: Returning ${endpoint} data '${path}' (Valid as of ${new Date(this._endpoints[endpoint].lastUpdated).toLocaleString()})`
-    );
+    console.log(`DataManager: Returning ${agency} data '${path}' (Valid as of ${new Date(entry.fetchedAt).toLocaleString()})`)
     return finalData;
-  }
+  };
+
+  // Wipes everything the data manager has stored.
+  async clearCache() {
+    this._feeds.clear();
+    this._accessed = {};
+    localStorage.removeItem(ACCESSED_KEY);
+    localStorage.removeItem(LEGACY_ENDPOINTS_KEY);
+
+    const keys = await localForage.keys();
+    await Promise.all(
+      keys
+        .filter((key) => key.startsWith(FEED_KEY_PREFIX) || key === LEGACY_DATA_KEY || key === LEGACY_ENDPOINTS_KEY)
+        .map((key) => localForage.removeItem(key))
+    );
+  };
+
+  // Hydrates an agency from IndexedDB into memory the first time it is needed.
+  async _load(agency) {
+    if (!this._feeds.has(agency)) {
+      try {
+        const saved = await localForage.getItem(FEED_KEY_PREFIX + agency);
+        // a fetch may have finished while we were reading; don't clobber newer data
+        if (saved && saved.data && !this._feeds.has(agency)) this._feeds.set(agency, saved);
+      } catch (e) {
+        console.log(`DataManager: Could not read cached ${agency}`, e);
+      }
+    }
+    return this._feeds.get(agency);
+  };
+
+  // Fetches an agency feed. Concurrent callers share one request. Never touches cached data on failure.
+  _refresh(agency) {
+    if (this._inflight.has(agency)) return this._inflight.get(agency);
+
+    const request = (async () => {
+      try {
+        const res = await fetch(`${agencies[agency].endpoint}?t=${Date.now()}`, {
+          cache: 'no-store',
+          signal: AbortSignal.timeout(TIMEOUT_MS),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const entry = { data: await res.json(), fetchedAt: Date.now() };
+        this._feeds.set(agency, entry);
+        delete this._lastFailed[agency];
+        localForage.setItem(FEED_KEY_PREFIX + agency, entry)
+          .catch((e) => console.log(`DataManager: Could not save ${agency}`, e));
+
+        console.log(`DataManager: ${agency} ${new Date().toISOString()}`);
+        return entry;
+      } catch (e) {
+        this._lastFailed[agency] = Date.now();
+        throw e;
+      }
+    })().finally(() => this._inflight.delete(agency));
+
+    this._inflight.set(agency, request);
+    return request;
+  };
+
+  _markAccessed(agency) {
+    const now = Date.now();
+    if (now - (this._accessed[agency] ?? 0) < 60 * 1000) return; // avoid writing on every poll
+    this._accessed[agency] = now;
+    try {
+      localStorage.setItem(ACCESSED_KEY, JSON.stringify(this._accessed));
+    } catch { }
+  };
 }
