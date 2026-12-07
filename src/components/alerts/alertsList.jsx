@@ -3,7 +3,7 @@ import { agencies } from "../../config";
 
 const AlertsList = ({ alertsArray, agency, filterType, filterID, style = {} }) => {
   const filteredAlertsArray = alertsArray.filter((alert) => {
-    console.log(alert.additionalStationIDs)
+    //console.log(alert.additionalStationIDs)
 
     if (!filterType) return true; //all good
     if (filterType == 'trip' && alert.runNumber == filterID) return true;
@@ -15,7 +15,7 @@ const AlertsList = ({ alertsArray, agency, filterType, filterID, style = {} }) =
     return false;
   });
 
-  console.log(filteredAlertsArray);
+  //console.log(filteredAlertsArray);
 
   if (filteredAlertsArray.length == 0) return null; // no alerts
 

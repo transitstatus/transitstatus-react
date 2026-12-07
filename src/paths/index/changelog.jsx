@@ -31,6 +31,16 @@ const Changelog = () => {
           </tr>
         </thead>
         <tbody>
+          <tr id="1-21-22">
+            <td>
+              <a href="#1-21-22">v1.21.22</a>
+            </td>
+            <td>
+              <ul>
+                <li>Fixes related to offline service workers killing the stored data unintentonally.</li>
+              </ul>
+            </td>
+          </tr>
           <tr id="1-21-21">
             <td>
               <a href="#1-21-21">v1.21.21</a>
