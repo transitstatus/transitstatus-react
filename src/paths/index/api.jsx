@@ -308,6 +308,7 @@ const APIDocs = () => {
     lat: number, //latitude coordinate
     lon: number, //longitude coordinate
     heading: number, //if these are a multiple of 90 off, pls email me so i can fix. its fucky
+    displayNumber?: string, //if something other than the trip id should be displayed
     realTime: boolean, //true if the vehicle is tracking, false if this is a scheduled trip 
     deadMileage: boolean, //true if the vehicle isn't associated with any actual line and is just equipment
     cancelled?: boolean, //true if this trip is cancelled
@@ -478,6 +479,7 @@ const APIDocs = () => {
         <CodeBlock
           text={`interface TransitStatusDestinationTrain {
     runNumber: string, //either the scheduled train number or the physical number on a bus. is usually a number, but can be a string
+    displayNumber?: string, //
     actualETA: number, //estimated time of arrival in unix timestamp (ms)
     noETA: boolean, //whether there is no ETA for this train. really only happens when passio go dies
     realTime: boolean, //true if the vehicle is tracking, false if this is a scheduled trip 

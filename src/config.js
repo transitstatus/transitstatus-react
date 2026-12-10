@@ -246,7 +246,7 @@ export const agencies = {
     dontFilterMapLines: false,
     useDirectionsInsteadOfDestinations: true,
     updateFrequency: 10000,
-    runNumberConverter: (train) => !train.realTime && train.extra?.routeType != '2' ? "" : `#${train.runNumber}`,
+    runNumberConverter: (train) => !train.realTime && train.extra?.routeType != '2' ? "" : `#${train.displayNumber ?? train.runNumber}`,
   },
   mbta_ferry: {
     agencyID: "mbta_ferry",
@@ -1015,7 +1015,7 @@ export const config = {
   siteTitle: "Transitstat.us",
   siteTitleOther: "Transitstatus",
   tagLine: "Open source, free, and easy transit tracker.",
-  version: "v1.21.22",
+  version: "v1.21.23",
   additionalWarnings: [],
   globalAlerts: [
     {
