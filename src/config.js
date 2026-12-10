@@ -137,7 +137,7 @@ export const agencies = {
     useDirectionsInsteadOfDestinations: true,
     sortDestinationsByID: false,
     sortDestinationsByIDReverse: true,
-    showTripIDOnScheduled: false,
+    showTripIDOnScheduled: false
   },
   snowpiercer: {
     agencyID: "snowpiercer",
@@ -224,7 +224,7 @@ export const agencies = {
     mapShapes: [
       "https://gtfs.piemadd.com/data/mbta/shapes/type_0.geojson",
       "https://gtfs.piemadd.com/data/mbta/shapes/type_1.geojson",
-      "https://gtfs.piemadd.com/data/mbta/shapes/type_2.geojson",
+      "https://gtfs.piemadd.com/data/mbta/shapes/type_2.geojson"
     ],
     gtfsRoot: "https://gtfs.piemadd.com/data/mbta",
     mapDefault: [42.192489862615304, -71.06253549999997, 8],
@@ -246,7 +246,8 @@ export const agencies = {
     dontFilterMapLines: false,
     useDirectionsInsteadOfDestinations: true,
     updateFrequency: 10000,
-    runNumberConverter: (train) => !train.realTime && train.extra?.routeType != '2' ? "" : `#${train.displayNumber ?? train.runNumber}`,
+    runNumberConverter: (train) =>
+      !train.realTime && train.extra?.routeType != "2" ? "" : `#${train.displayNumber ?? train.runNumber}`
   },
   mbta_ferry: {
     agencyID: "mbta_ferry",
@@ -254,9 +255,7 @@ export const agencies = {
     tagLine: "Boston Boat Tracker",
     selectionName: "MBTA Tracker (Ferries)",
     endpoint: "https://store.transitstat.us/mbta/tsFerryV1",
-    mapShapes: [
-      "https://gtfs.piemadd.com/data/mbta/shapes/type_4.geojson",
-    ],
+    mapShapes: ["https://gtfs.piemadd.com/data/mbta/shapes/type_4.geojson"],
     gtfsRoot: "https://gtfs.piemadd.com/data/mbta",
     mapDefault: [42.35458011627526, -70.98992499999997, 11],
     color: "#82076c",
@@ -273,10 +272,11 @@ export const agencies = {
     tripIDPrefix: "#",
     tripIDPrefixOnDisplay: "#",
     tripIDPrefixMinimal: "#",
-    showTripIDOnScheduled: true,
+    showTripIDOnScheduled: false,
     dontFilterMapLines: false,
-    useDirectionsInsteadOfDestinations: false,
-    updateFrequency: 10000
+    useDirectionsInsteadOfDestinations: true,
+    updateFrequency: 10000,
+    runNumberConverter: (train) => (train.realTime && train.displayNumber ? train.displayNumber : "")
   },
   mnrr: {
     agencyID: "mnrr",
@@ -1015,7 +1015,7 @@ export const config = {
   siteTitle: "Transitstat.us",
   siteTitleOther: "Transitstatus",
   tagLine: "Open source, free, and easy transit tracker.",
-  version: "v1.21.23",
+  version: "v1.21.24",
   additionalWarnings: [],
   globalAlerts: [
     {
