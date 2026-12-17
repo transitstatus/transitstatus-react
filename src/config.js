@@ -392,6 +392,33 @@ export const agencies = {
     useDirectionsInsteadOfDestinations: true,
     updateFrequency: 10000
   },
+  onl: {
+    agencyID: "onl",
+    name: "Ontario Northland",
+    tagLine: "Northlander Train Tracker",
+    selectionName: "Ontario Northland",
+    endpoint: "https://store.transitstat.us/ontario_northland/v1",
+    mapShapes: ["https://gtfs.piemadd.com/data/ontario_northland/shapes/type_3.geojson"],
+    gtfsRoot: "https://gtfs.piemadd.com/data/ontario_northland",
+    mapDefault: [47.59847349589339, -86.400771499999, 5.75],
+    color: "#00214d",
+    textColor: "#e6b012",
+    type: "Train",
+    typePlural: "Trains",
+    typeCode: "train",
+    typeCodePlural: "trains",
+    addLine: false,
+    disabled: false,
+    addShortName: false,
+    showArrow: true,
+    tripIDPrefix: "Train #",
+    tripIDPrefixOnDisplay: "#",
+    tripIDPrefixMinimal: "#",
+    showTripIDOnScheduled: true,
+    dontFilterMapLines: false,
+    useDirectionsInsteadOfDestinations: true,
+    updateFrequency: 30000
+  },
   WMATA: {
     agencyID: "WMATA",
     name: "WMATA",
@@ -1015,7 +1042,7 @@ export const config = {
   siteTitle: "Transitstat.us",
   siteTitleOther: "Transitstatus",
   tagLine: "Open source, free, and easy transit tracker.",
-  version: "v1.21.24",
+  version: "v1.21.25",
   additionalWarnings: [],
   globalAlerts: [
     {
