@@ -90,7 +90,10 @@ const Map = () => {
         .replaceAll("ROTATE_DEG", "0");
 
       const img = new Image(iconSize, iconSize);
-      img.onload = () => map.current.addImage(trainColor, img, { pixelRatio: 1 });
+      img.onload = () => {
+        map.current.addImage(trainColor, img, { pixelRatio: 1 });
+        console.log(img);
+      };
       img.onerror = console.log;
       img.src = "data:image/svg+xml;base64," + btoa(iconText);
 
@@ -224,42 +227,44 @@ const Map = () => {
               })
           });
 
-          intervals.push(setInterval(() => {
-            window.dataManager.getData(agency, "stations").then((data) => {
-              map.current.getSource("stations").setData({
-                type: "FeatureCollection",
-                features: Object.keys(data)
-                  .filter((station) => {
-                    if (singleRouteID === "all") return true;
+          intervals.push(
+            setInterval(() => {
+              window.dataManager.getData(agency, "stations").then((data) => {
+                map.current.getSource("stations").setData({
+                  type: "FeatureCollection",
+                  features: Object.keys(data)
+                    .filter((station) => {
+                      if (singleRouteID === "all") return true;
 
-                    const line = linesData[singleRouteID];
+                      const line = linesData[singleRouteID];
 
-                    //oopsies!
-                    if (!line) return false;
+                      //oopsies!
+                      if (!line) return false;
 
-                    if (line.stations.includes(station)) return true;
+                      if (line.stations.includes(station)) return true;
 
-                    return false;
-                  })
-                  .map((stationId) => {
-                    const station = data[stationId];
+                      return false;
+                    })
+                    .map((stationId) => {
+                      const station = data[stationId];
 
-                    return {
-                      type: "Feature",
-                      id: stationId,
-                      properties: { id: stationId, name: station.stationName, ...station },
-                      geometry: { type: "Point", coordinates: [station.lon, station.lat] }
-                    };
-                  })
+                      return {
+                        type: "Feature",
+                        id: stationId,
+                        properties: { id: stationId, name: station.stationName, ...station },
+                        geometry: { type: "Point", coordinates: [station.lon, station.lat] }
+                      };
+                    })
+                });
+
+                window.dataManager.getData(agency, "lastUpdated").then((ts) => {
+                  setLastUpdated(new Date(ts));
+                });
+
+                console.log("Updated stations data");
               });
-
-              window.dataManager.getData(agency, "lastUpdated").then((ts) => {
-                setLastUpdated(new Date(ts));
-              });
-
-              console.log("Updated stations data");
-            });
-          }, 5000));
+            }, 5000)
+          );
 
           let finalFeaturesInitial = [];
 
@@ -313,45 +318,47 @@ const Map = () => {
             );
           }
 
-          intervals.push(setInterval(() => {
-            window.dataManager.getData(agency, "trains").then((data) => {
-              let finalFeatures = [];
+          intervals.push(
+            setInterval(() => {
+              window.dataManager.getData(agency, "trains").then((data) => {
+                let finalFeatures = [];
 
-              generateImages(data);
+                generateImages(data);
 
-              Object.keys(data).forEach((trainId) => {
-                const train = data[trainId];
+                Object.keys(data).forEach((trainId) => {
+                  const train = data[trainId];
 
-                if (train.deadMileage && !settings.deadMileageEnabled) return;
+                  if (train.deadMileage && !settings.deadMileageEnabled) return;
 
-                if (train.lineCode === singleRouteID || singleRouteID === "all") {
-                  finalFeatures.push({
-                    type: "Feature",
-                    id: trainId,
-                    properties: {
-                      ...train,
+                  if (train.lineCode === singleRouteID || singleRouteID === "all") {
+                    finalFeatures.push({
+                      type: "Feature",
                       id: trainId,
-                      routeColor: train.lineColor,
-                      lineCode: train.lineCode,
-                      heading: train.heading,
-                      holidayAddition: train.extra // allows for expansion in the future, though this is a bit sloppy
-                        ? train.extra.holidayGay == true
-                          ? "_gayFlag"
-                          : train.extra.holidayChristmas == true
-                            ? "_candyCane"
-                            : ""
-                        : ""
-                    },
-                    geometry: { type: "Point", coordinates: [train.lon, train.lat] }
-                  });
-                }
+                      properties: {
+                        ...train,
+                        id: trainId,
+                        routeColor: train.lineColor,
+                        lineCode: train.lineCode,
+                        heading: train.heading,
+                        holidayAddition: train.extra // allows for expansion in the future, though this is a bit sloppy
+                          ? train.extra.holidayGay == true
+                            ? "_gayFlag"
+                            : train.extra.holidayChristmas == true
+                              ? "_candyCane"
+                              : ""
+                          : ""
+                      },
+                      geometry: { type: "Point", coordinates: [train.lon, train.lat] }
+                    });
+                  }
+                });
+
+                map.current.getSource("trains").setData({ type: "FeatureCollection", features: finalFeatures });
+
+                console.log("Updated trains data");
               });
-
-              map.current.getSource("trains").setData({ type: "FeatureCollection", features: finalFeatures });
-
-              console.log("Updated trains data");
-            });
-          }, 5000));
+            }, 5000)
+          );
 
           generateImages(trainsData);
 
