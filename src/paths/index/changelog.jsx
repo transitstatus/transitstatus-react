@@ -31,6 +31,16 @@ const Changelog = () => {
           </tr>
         </thead>
         <tbody>
+          <tr id="1-21-27">
+            <td>
+              <a href="#1-21-27">v1.21.27</a>
+            </td>
+            <td>
+              <ul>
+                <li>Added Montreal REM.</li>
+              </ul>
+            </td>
+          </tr>
           <tr id="1-21-26">
             <td>
               <a href="#1-21-26">v1.21.26</a>
